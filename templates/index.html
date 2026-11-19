@@ -1,0 +1,138 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>StayInsight | Hotel Review Analysis</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+
+            <div class="brand">
+                <div class="brand-icon">S</div>
+                <h2>StayInsight</h2>
+            </div>
+
+            <nav class="navigation">
+                <a href="/" class="nav-link active">
+                    <span>◈</span> Overview
+                </a>
+
+                <a href="/" class="nav-link">
+                    <span>▤</span> Review Analysis
+                </a>
+
+                <a href="/" class="nav-link">
+                    <span>◉</span> Customer Feedback
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <p>AI-Powered Hotel Analytics</p>
+                <small>StayInsight v1.0</small>
+            </div>
+
+        </aside>
+
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <p class="eyebrow">HOTEL PERFORMANCE ANALYTICS</p>
+                    <h1>Welcome to StayInsight</h1>
+                </div>
+            </header>
+
+
+            <section class="welcome-section">
+
+                <h2>Understand Your Guests.</h2>
+
+                <p>
+                    Transform hotel customer feedback into meaningful insights
+                    using AI-powered sentiment analysis.
+                </p>
+
+            </section>
+
+
+            <!-- Upload Section -->
+            <section class="upload-section">
+
+                <div class="section-heading">
+                    <h2>Analyze Hotel Reviews</h2>
+
+                    <p>
+                        Upload a CSV file containing customer reviews
+                        to get started.
+                    </p>
+                </div>
+
+
+                {% with messages = get_flashed_messages() %}
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert-message">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+
+                <form method="POST"
+                      enctype="multipart/form-data"
+                      class="upload-form">
+
+                    <label for="file" class="upload-box">
+
+                        <div class="upload-icon">↑</div>
+
+                        <h3>Select Your CSV File</h3>
+
+                        <p>
+                            Choose a customer feedback dataset
+                            from your computer.
+                        </p>
+
+                        <span class="file-hint">
+                            CSV files only · Maximum 5 MB
+                        </span>
+
+                    </label>
+
+                    <input
+                        type="file"
+                        id="file"
+                        name="file"
+                        accept=".csv"
+                        required
+                    >
+
+                    <button type="submit" class="primary-button">
+                        Analyze Reviews →
+                    </button>
+
+                </form>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</body>
+</html>
+
