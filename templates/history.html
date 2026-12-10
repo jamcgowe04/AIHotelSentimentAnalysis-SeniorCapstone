@@ -1,0 +1,163 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>StayInsight | Analysis History</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <aside class="sidebar">
+
+            <div class="brand">
+                <div class="brand-icon">S</div>
+                <h2>StayInsight</h2>
+            </div>
+
+            <nav class="navigation">
+
+                <a href="{{ url_for('index') }}"
+                   class="nav-link">
+                    <span>◈</span> Overview
+                </a>
+
+                <a href="{{ url_for('history') }}"
+                   class="nav-link active">
+                    <span>◷</span> Analysis History
+                </a>
+
+            </nav>
+
+            <div class="sidebar-footer">
+                <p>AI-Powered Hotel Analytics</p>
+                <small>StayInsight v1.0</small>
+            </div>
+
+        </aside>
+
+        <main class="main-content">
+
+            <header class="topbar">
+                <p class="eyebrow">HOTEL PERFORMANCE ANALYTICS</p>
+                <h1>Analysis History</h1>
+            </header>
+
+            <section class="welcome-section">
+
+                <h2>Previous Analyses</h2>
+
+                <p>
+                    View and revisit previously analyzed hotel
+                    customer feedback without uploading your
+                    files again.
+                </p>
+
+            </section>
+
+            <section class="history-summary">
+
+                <p>Total Saved Analyses</p>
+                <h2>{{ analyses | length }}</h2>
+
+            </section>
+
+            <section class="history-list">
+
+                {% for analysis in analyses %}
+
+                <div class="history-card">
+
+                    <div class="history-card-header">
+
+                        <div>
+                            <h3>{{ analysis.filename }}</h3>
+
+                            <p class="history-meta">
+                                {{ analysis.analyzed_at[:10] }}
+                                (UTC) ·
+                                {{ analysis.total_reviews }} reviews
+                            </p>
+                        </div>
+
+                        <span class="history-status">
+                            Saved
+                        </span>
+
+                    </div>
+
+                    <div class="history-sentiments">
+
+                        <span class="history-positive">
+                            {{ analysis.results.sentiment_counts["Positive"] }}
+                            Positive
+                        </span>
+
+                        <span class="history-negative">
+                            {{ analysis.results.sentiment_counts["Negative"] }}
+                            Negative
+                        </span>
+
+                        <span class="history-neutral">
+                            {{ analysis.results.sentiment_counts["Neutral"] }}
+                            Neutral
+                        </span>
+
+                        <span class="history-mixed">
+                            {{ analysis.results.sentiment_counts["Mixed"] }}
+                            Mixed
+                        </span>
+
+                    </div>
+
+                    <div class="history-card-footer">
+
+                        <a href="{{ url_for('view_analysis',
+                                 analysis_id=analysis.id) }}"
+                           class="history-view-button">
+
+                            View Analysis →
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+                {% else %}
+
+                <div class="history-empty">
+
+                    <h2>No Saved Analyses</h2>
+
+                    <p>
+                        Upload and analyze a CSV file to begin
+                        building your analysis history.
+                    </p>
+
+                    <a href="{{ url_for('index') }}"
+                       class="history-view-button">
+
+                        Analyze Reviews →
+
+                    </a>
+
+                </div>
+
+                {% endfor %}
+
+            </section>
+
+        </main>
+
+    </div>
+
+</body>
+</html>

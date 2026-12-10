@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -17,15 +18,17 @@
             </div>
 
             <nav class="navigation">
-                <a href="/" class="nav-link active">
-                    <span>◈</span> Overview
+
+                <a href="{{ url_for('index') }}"
+                    class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">
+                     <span>◈</span> Overview
                 </a>
-                <a href="/" class="nav-link">
-                    <span>▤</span> Review Analysis
+
+                <a href="{{ url_for('history') }}"
+                class="nav-link {% if request.endpoint in ['history', 'view_analysis'] %}active{% endif %}">
+                    <span>◷</span> Analysis History
                 </a>
-                <a href="/" class="nav-link">
-                    <span>◉</span> Customer Feedback
-                </a>
+
             </nav>
 
             <div class="sidebar-footer">
@@ -51,47 +54,85 @@
                 </p>
             </section>
 
-            <section class="summary-grid">
-                <div class="summary-card total-card">
-                    <p class="card-label">Successfully Analyzed</p>
-                    <h3>{{ analyzed_count }}</h3>
-                    <span class="card-description">
-                        {{ total_uploaded }} reviews uploaded
-                    </span>
+            
+            <section class="dashboard-panel reviews-panel">
+                <div class="panel-heading">
+                    <h2>Individual Review Analysis</h2>
+                    <p>Explore the AI-generated results for each customer comment.</p>
                 </div>
 
-                <div class="summary-card positive-card">
-                    <p class="card-label">Positive Reviews</p>
-                    <h3>{{ sentiment_counts["Positive"] }}</h3>
-                    <span class="card-description">
-                        {{ sentiment_percentages["Positive"] }}% of analyzed reviews
-                    </span>
+                <div class="review-filters">
+                    <div class="filter-group">
+                        <label for="sentimentFilter">Filter by sentiment</label>
+
+                        <select id="sentimentFilter">
+                            <option value="all">All Reviews</option>
+                            <option value="positive">Positive</option>
+                            <option value="negative">Negative</option>
+                            <option value="neutral">Neutral</option>
+                            <option value="mixed">Mixed</option>
+                            <option value="skipped">Skipped</option>
+                            <option value="error">Error</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group search-group">
+                        <label for="reviewSearch">Search customer feedback</label>
+
+                        <input
+                            type="text"
+                            id="reviewSearch"
+                            placeholder="Search keywords..."
+                        >
+                    </div>
+
+                    <p id="reviewCount">
+                        Showing {{ total_reviews }} reviews
+                    </p>
                 </div>
 
-                <div class="summary-card negative-card">
-                    <p class="card-label">Negative Reviews</p>
-                    <h3>{{ sentiment_counts["Negative"] }}</h3>
-                    <span class="card-description">
-                        {{ sentiment_percentages["Negative"] }}% of analyzed reviews
-                    </span>
-                </div>
+                <div class="table-wrapper">
+                    <table class="reviews-table">
+                        <thead>
+                            <tr>
+                                <th>Customer Review</th>
+                                <th>Sentiment</th>
+                                <th>Confidence</th>
+                                <th>AI Explanation</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for review in reviews %}
+                            <tr data-sentiment="{{ review.Sentiment|lower }}">
+                                <td class="review-comment">
+                                    {{ review.CustomerComments }}
+                                </td>
 
-                <div class="summary-card neutral-card">
-                    <p class="card-label">Neutral Reviews</p>
-                    <h3>{{ sentiment_counts["Neutral"] }}</h3>
-                    <span class="card-description">
-                        {{ sentiment_percentages["Neutral"] }}% of analyzed reviews
-                    </span>
-                </div>
+                                <td>
+                                    <span class="sentiment-badge {{ review.Sentiment|lower }}">
+                                        {{ review.Sentiment }}
+                                    </span>
+                                </td>
 
-                <div class="summary-card mixed-card">
-                    <p class="card-label">Mixed Reviews</p>
-                    <h3>{{ sentiment_counts["Mixed"] }}</h3>
-                    <span class="card-description">
-                        {{ sentiment_percentages["Mixed"] }}% of analyzed reviews
-                    </span>
+                                <td>
+                                    {% if review.SentimentConfidence is not none
+                                          and review.SentimentConfidence == review.SentimentConfidence %}
+                                        {{ "%.0f"|format(review.SentimentConfidence * 100) }}%
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+                                <td class="review-explanation">
+                                    {{ review.SentimentExplanation }}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
                 </div>
             </section>
+
 
             <section class="dashboard-grid">
                 <div class="dashboard-panel chart-panel">
@@ -101,10 +142,10 @@
                     </div>
 
                     <div class="chart-container">
-                        <canvas 
+                        <canvas
                             id="sentimentChart"
                             data-labels='{{ sentiment_counts.keys() | list | tojson }}'
-                            data-values='{{ sentiment_counts.values() | list | tojson}}'>
+                            data-values='{{ sentiment_counts.values() | list | tojson }}'>
                         </canvas>
                     </div>
                 </div>
@@ -150,11 +191,56 @@
                     </div>
                 </div>
             </section>
+
+           
+            <section class="summary-grid">
+                <div class="summary-card total-card">
+                    <p class="card-label">Successfully Analyzed</p>
+                    <h3>{{ analyzed_count }}</h3>
+                    <span class="card-description">
+                        {{ total_uploaded }} reviews uploaded
+                    </span>
+                </div>
+
+                <div class="summary-card positive-card">
+                    <p class="card-label">Positive Reviews</p>
+                    <h3>{{ sentiment_counts["Positive"] }}</h3>
+                    <span class="card-description">
+                        {{ sentiment_percentages["Positive"] }}% of analyzed reviews
+                    </span>
+                </div>
+
+                <div class="summary-card negative-card">
+                    <p class="card-label">Negative Reviews</p>
+                    <h3>{{ sentiment_counts["Negative"] }}</h3>
+                    <span class="card-description">
+                        {{ sentiment_percentages["Negative"] }}% of analyzed reviews
+                    </span>
+                </div>
+
+                <div class="summary-card neutral-card">
+                    <p class="card-label">Neutral Reviews</p>
+                    <h3>{{ sentiment_counts["Neutral"] }}</h3>
+                    <span class="card-description">
+                        {{ sentiment_percentages["Neutral"] }}% of analyzed reviews
+                    </span>
+                </div>
+
+                <div class="summary-card mixed-card">
+                    <p class="card-label">Mixed Reviews</p>
+                    <h3>{{ sentiment_counts["Mixed"] }}</h3>
+                    <span class="card-description">
+                        {{ sentiment_percentages["Mixed"] }}% of analyzed reviews
+                    </span>
+                </div>
+            </section>
+
+            
             <section class="processing-summary">
                 <div class="processing-item">
                     <span>Reviews Uploaded</span>
                     <strong>{{ total_uploaded }}</strong>
-                 </div>
+                </div>
 
                 <div class="processing-item">
                     <span>Successfully Analyzed</span>
@@ -171,96 +257,11 @@
                     <strong class="error-text">{{ error_count }}</strong>
                 </div>
             </section>
-
-            <section class="dashboard-panel reviews-panel">
-                <div class="panel-heading">
-                    <h2>Individual Review Analysis</h2>
-                    <p>Explore the AI-generated results for each customer comment.</p>
-                </div>
-
-            <div class="review-filters">
-
-                <div class="filter-group">
-                    <label for="sentimentFilter">Filter by sentiment</label>
-
-                    <select id="sentimentFilter">
-                        <option value="all">All Reviews</option>
-                        <option value="positive">Positive</option>
-                        <option value="negative">Negative</option>
-                        <option value="neutral">Neutral</option>
-                        <option value="mixed">Mixed</option>
-                        <option value="skipped">Skipped</option>
-                        <option value="error">Error</option>
-                    </select>
-                </div>
-
-                <div class="filter-group search-group">
-                    <label for="reviewSearch">Search customer feedback</label>
-
-                    <input
-                        type="text"
-                        id="reviewSearch"
-                        placeholder="Search keywords..."
-                    >
-                </div>
-
-                <p id="reviewCount">
-                    Showing {{ total_reviews }} reviews
-                </p>
-
-            </div>
-
-
-
-                <div class="table-wrapper">
-                    <table class="reviews-table">
-                        <thead>
-                            <tr>
-                                <th>Customer Review</th>
-                                <th>Sentiment</th>
-                                <th>Confidence</th>
-                                <th>AI Explanation</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for review in reviews %}
-                            <tr data-sentiment="{{ review.Sentiment|lower }}">
-                            </tr>
-                                <td class="review-comment">
-                                    {{ review.CustomerComments }}
-                                </td>
-
-                                <td>
-                                    <span class="sentiment-badge {{ review.Sentiment|lower }}">
-                                        {{ review.Sentiment }}
-                                    </span>
-                                </td>
-
-                                <td>
-                                    {% if review.SentimentConfidence is not none
-                                          and review.SentimentConfidence == review.SentimentConfidence %}
-                                        {{ "%.0f"|format(review.SentimentConfidence * 100) }}%
-                                    {% else %}
-                                        —
-                                    {% endif %}
-                                </td>
-
-                                <td class="review-explanation">
-                                    {{ review.SentimentExplanation }}
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-            </section>
         </main>
     </div>
 
-
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js/dist/chart.umd.min.js" defer></script>
-<script src="{{ url_for('static', filename='script.js') }}" defer></script>
-
+    <script src="https://cdn.jsdelivr.net/npm/chart.js/dist/chart.umd.min.js" defer></script>
+    <script src="{{ url_for('static', filename='script.js') }}" defer></script>
 </body>
 </html>
+

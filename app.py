@@ -3,7 +3,7 @@ import os
 from io import BytesIO
 
 import pandas as pd
-from flask import Flask, render_template, request, flash
+from flask import Flask, render_template, request, flash, abort
 from dotenv import load_dotenv
 from openai import OpenAI
 
@@ -13,11 +13,21 @@ from analyze_sentiment import analyze_reviews
 # Load environment variables.
 load_dotenv()
 
+from database import (
+    init_db,
+    save_analysis,
+    get_all_analyses,
+    get_analysis
+)
+
+
+
 app = Flask(__name__)
 app.secret_key = os.getenv("FLASK_SECRET_KEY", "local-development-key")
 
 # Limit uploads to 5 MB.
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
+init_db()
 
 
 @app.route("/", methods=["GET", "POST"])
@@ -59,15 +69,23 @@ def index():
             # Analyze the uploaded reviews.
             results = analyze_reviews(dataframe, client)
 
+
             # Prepare results for the webpage.
             reviews = results[
                 [
                     "CustomerComments",
                     "Sentiment",
                     "SentimentConfidence",
-                    "SentimentExplanation"
+                    "SentimentExplanation",
                 ]
-            ].to_dict(orient="records")
+            ].astype(object).where(pd.notna(results[
+                [
+                    "CustomerComments",
+                    "Sentiment",
+                    "SentimentConfidence",
+                    "SentimentExplanation",
+                ]
+            ]),None).to_dict(orient="records")
 
             sentiment_categories = ["Positive", "Negative", "Neutral", "Mixed"]
 
@@ -102,18 +120,33 @@ def index():
 
                 sentiment_percentages[sentiment] = percentage
 
+            analysis_data = {
+                "reviews": reviews,
+                "total_reviews": len(reviews),
+                "sentiment_counts": sentiment_counts,
+                "sentiment_percentages": sentiment_percentages,
+                "total_uploaded": total_uploaded,
+                "analyzed_count": analyzed_count,
+                "skipped_count": skipped_count,
+                "error_count": error_count,
+            }
+
+            if analyzed_count > 0:
+                analysis_id = save_analysis(
+                    filename=uploaded_file.filename,
+                    total_reviews=len(reviews),
+                    results=analysis_data
+                )
+
+                app.logger.info(
+                    f"Analysis saved successfully. ID: {analysis_id}"
+                )
+
             return render_template(
                 "results.html",
-                reviews=reviews,
-                total_reviews=len(reviews),
-                sentiment_counts=sentiment_counts,
-                sentiment_percentages=sentiment_percentages,
-                total_uploaded=total_uploaded,
-                analyzed_count=analyzed_count,
-                skipped_count=skipped_count,
-                error_count=error_count,
+                **analysis_data
             )
-
+            
         except Exception:
             app.logger.exception("Unable to process uploaded CSV.")
             flash("Something went wrong while processing the CSV. Please check the file and try again.")
@@ -122,5 +155,34 @@ def index():
     return render_template("index.html")
 
 
+# Display the analysis history.
+@app.route("/history")
+def history():
+
+    analyses = get_all_analyses()
+
+    return render_template(
+        "history.html",
+        analyses=analyses
+    )
+
+
+# Display a previously saved analysis.
+@app.route("/history/<int:analysis_id>")
+def view_analysis(analysis_id):
+
+    analysis = get_analysis(analysis_id)
+
+    if analysis is None:
+        abort(404)
+
+    return render_template(
+        "results.html",
+        **analysis["results"]
+    )
+
 if __name__ == "__main__":
+    print("Running file:", os.path.abspath(__file__))
+    print("Registered routes:", app.url_map)
+
     app.run(debug=True)

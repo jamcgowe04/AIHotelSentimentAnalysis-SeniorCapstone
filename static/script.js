@@ -112,3 +112,33 @@ document.addEventListener("DOMContentLoaded", function () {
 
 });
 
+// Loading screen when submitting a CSV file
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const uploadForm = document.querySelector(".upload-form");
+    const loadingOverlay = document.getElementById("loadingOverlay");
+
+    if (!uploadForm || !loadingOverlay) {
+        return;
+    }
+
+    uploadForm.addEventListener("submit", function () {
+
+        // Show the loading screen
+        loadingOverlay.hidden = false;
+
+        // Prevent repeated submissions
+        const submitButton = uploadForm.querySelector(
+            'button[type="submit"]'
+        );
+
+        if (submitButton) {
+            submitButton.disabled = true;
+            submitButton.textContent = "Analyzing Reviews...";
+        }
+
+    });
+
+});
+

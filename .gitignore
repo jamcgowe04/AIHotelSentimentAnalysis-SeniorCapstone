@@ -18,3 +18,9 @@ customer_feedback_with_sentiment.csv
 # Local development files
 .vscode/
 .DS_Store
+
+#Local analysis history database
+*.db
+*.db-jounral
+*.db-wal
+*.db-shm

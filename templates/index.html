@@ -24,17 +24,17 @@
             </div>
 
             <nav class="navigation">
-                <a href="/" class="nav-link active">
-                    <span>◈</span> Overview
-                </a>
+                <a href="{{ url_for('index') }}"
+                class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">
+                <span>◈</span> Overview
+            </a>
 
-                <a href="/" class="nav-link">
-                    <span>▤</span> Review Analysis
-                </a>
+            <a href="{{ url_for('history') }}"
+            class="nav-link {% if request.endpoint in ['history', 'view_analysis'] %}active{% endif %}">
+             <span>◷</span> Analysis History
 
-                <a href="/" class="nav-link">
-                    <span>◉</span> Customer Feedback
-                </a>
+            </a>
+
             </nav>
 
             <div class="sidebar-footer">
@@ -131,6 +131,24 @@
 
         </main>
 
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+    <div id="loadingOverlay" class="loading-overlay" hidden>
+        <div class="loading-card">
+            <div class = "loading-spinner"></div>
+
+            <p class="loading-label">STAYINSIGHT</p>
+            <h2>Reading Files</h2>
+
+            <p class = "loading-description">
+                Hotel reviews are being uploaded and analzyed.
+                Please wait while your file is being processed.
+            </p>
+
+            <p class="loading-note">Please do not refresh or close the page.</p>
+        </div>
     </div>
 
 </body>
